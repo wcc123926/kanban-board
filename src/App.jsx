@@ -40,6 +40,47 @@ function App({ setTitle, setMessage }) {
     localStorage.setItem('statusFilter', statusFilter);
   }, [statusFilter]);
 
+  const totalTaskCount = sections.reduce((count, section) => count + section.tasks.length, 0);
+
+  const applyFilters = (task) => {
+    if (searchTerm) {
+      const searchLower = searchTerm.toLowerCase();
+      const matchesText = task.text?.toLowerCase().includes(searchLower);
+      const matchesDescription = task.description?.toLowerCase().includes(searchLower);
+      if (!matchesText && !matchesDescription) {
+        return false;
+      }
+    }
+
+    if (priorityFilter && priorityFilter !== 'all') {
+      if (task.priority !== priorityFilter) {
+        return false;
+      }
+    }
+
+    if (statusFilter && statusFilter !== 'all') {
+      if (statusFilter === 'done' && !task.done) {
+        return false;
+      }
+      if (statusFilter === 'pending' && task.done) {
+        return false;
+      }
+      if (statusFilter === 'overdue') {
+        if (!task.dueDate) return false;
+        const dueDate = new Date(task.dueDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (dueDate >= today || task.done) return false;
+      }
+    }
+
+    return true;
+  };
+
+  const filteredTaskCount = sections.reduce((count, section) => {
+    return count + section.tasks.filter(applyFilters).length;
+  }, 0);
+
   const resetBoard = () => {
     setSections([]);
     setSearchTerm("");
@@ -73,6 +114,8 @@ function App({ setTitle, setMessage }) {
           setStatusFilter={setStatusFilter}
           hasActiveFilters={hasActiveFilters}
           clearAllFilters={clearAllFilters}
+          filteredTaskCount={filteredTaskCount}
+          totalTaskCount={totalTaskCount}
         />
         <List
           sections={sections}

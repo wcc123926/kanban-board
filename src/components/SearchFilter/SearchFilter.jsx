@@ -10,16 +10,18 @@ export default function SearchFilter({
   statusFilter,
   setStatusFilter,
   hasActiveFilters,
-  clearAllFilters
+  clearAllFilters,
+  filteredTaskCount = null,
+  totalTaskCount = null,
 }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const priorityOptions = [
     { value: 'all', label: '全部优先级' },
-    { value: 'low', label: '低' },
-    { value: 'medium', label: '中' },
-    { value: 'high', label: '高' },
+    { value: 'low', label: '低优先级' },
+    { value: 'medium', label: '中优先级' },
+    { value: 'high', label: '高优先级' },
   ];
 
   const statusOptions = [
@@ -55,9 +57,19 @@ export default function SearchFilter({
     return 'bg-gray-500';
   };
 
+  const getActiveFiltersSummary = () => {
+    const filters = [];
+    if (searchTerm) filters.push(`搜索: "${searchTerm}"`);
+    if (priorityFilter !== 'all') filters.push(`优先级: ${getPriorityLabel(priorityFilter)}`);
+    if (statusFilter !== 'all') filters.push(`状态: ${getStatusLabel(statusFilter)}`);
+    return filters;
+  };
+
+  const activeFiltersSummary = getActiveFiltersSummary();
+
   return (
-    <div className='flex flex-col items-center gap-3 mt-4'>
-      <div className='flex items-center gap-3'>
+    <div className='flex flex-col items-center gap-3 mt-4 w-full px-2'>
+      <div className='flex flex-wrap items-center justify-center gap-3 w-full max-w-md'>
         <div className='relative flex items-center'>
           <button
             onClick={() => setIsSearchOpen(!isSearchOpen)}
@@ -68,19 +80,18 @@ export default function SearchFilter({
           <AnimatePresence>
             {isSearchOpen && (
               <motion.div
-                className='absolute left-0 top-0'
+                className='absolute left-0 top-0 z-0'
                 initial={{ x: -20, width: 0, opacity: 0 }}
-                animate={{ x: 0, width: '16rem', opacity: 1 }}
+                animate={{ x: 0, width: 'auto', opacity: 1 }}
                 exit={{ x: -20, width: 0, opacity: 0 }}
                 transition={{ duration: 0.3, ease: 'easeInOut' }}
-                style={{ zIndex: 0 }}
               >
                 <input
                   type="text"
                   placeholder='搜索任务...'
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className='w-64 pl-12 py-2.5 bg-white rounded-full shadow-sm focus:outline-none focus:shadow-md transition-shadow text-sm'
+                  className='w-56 sm:w-64 pl-12 py-2.5 bg-white rounded-full shadow-sm focus:outline-none focus:shadow-md transition-shadow text-sm'
                 />
                 {searchTerm && (
                   <button
@@ -106,7 +117,9 @@ export default function SearchFilter({
           >
             <FaFilter className='text-white group-hover:scale-105 transition-transform text-sm' />
             {hasActiveFilters && (
-              <span className='absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white'></span>
+              <span className='absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white flex items-center justify-center text-xs text-white font-bold'>
+                {activeFiltersSummary.length}
+              </span>
             )}
           </button>
         </div>
@@ -122,6 +135,29 @@ export default function SearchFilter({
         )}
       </div>
 
+      {hasActiveFilters && (
+        <div className='flex flex-wrap justify-center items-center gap-2 px-2 w-full max-w-md'>
+          {filteredTaskCount !== null && totalTaskCount !== null && (
+            <div className='flex items-center gap-1 px-3 py-1 bg-blue-100 dark:bg-blue-900/50 rounded-full'>
+              <span className='text-blue-700 dark:text-blue-300 text-sm font-medium'>
+                找到 {filteredTaskCount} 个任务
+              </span>
+              <span className='text-blue-500 dark:text-blue-400 text-xs'>
+                （共 {totalTaskCount} 个）
+              </span>
+            </div>
+          )}
+          {activeFiltersSummary.map((filter, index) => (
+            <span
+              key={index}
+              className='inline-flex items-center px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded-full text-xs text-gray-700 dark:text-gray-300'
+            >
+              {filter}
+            </span>
+          ))}
+        </div>
+      )}
+
       <AnimatePresence>
         {isFilterOpen && (
           <motion.div
@@ -131,20 +167,25 @@ export default function SearchFilter({
             transition={{ duration: 0.3 }}
             className='overflow-hidden w-full max-w-md'
           >
-            <div className='bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-gray-200 dark:border-gray-700'>
-              <h4 className='text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3'>筛选条件</h4>
+            <div className='bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-gray-200 dark:border-gray-700 mx-2'>
+              <h4 className='text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2'>
+                <FaFilter className='text-blue-500' />
+                筛选条件
+              </h4>
 
-              <div className='space-y-3'>
-                <div className='flex flex-col sm:flex-row sm:items-center gap-2'>
-                  <label className='text-sm text-gray-600 dark:text-gray-400 sm:w-16 flex-shrink-0'>优先级:</label>
+              <div className='space-y-4'>
+                <div>
+                  <label className='block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2'>
+                    优先级
+                  </label>
                   <div className='flex flex-wrap gap-2'>
                     {priorityOptions.map((option) => (
                       <button
                         key={option.value}
                         onClick={() => setPriorityFilter(option.value)}
-                        className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
+                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
                           priorityFilter === option.value
-                            ? `${getPriorityColor(option.value)} text-white shadow-md`
+                            ? `${getPriorityColor(option.value)} text-white shadow-md scale-105`
                             : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
                         }`}
                       >
@@ -154,16 +195,18 @@ export default function SearchFilter({
                   </div>
                 </div>
 
-                <div className='flex flex-col sm:flex-row sm:items-center gap-2'>
-                  <label className='text-sm text-gray-600 dark:text-gray-400 sm:w-16 flex-shrink-0'>状态:</label>
+                <div>
+                  <label className='block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2'>
+                    状态
+                  </label>
                   <div className='flex flex-wrap gap-2'>
                     {statusOptions.map((option) => (
                       <button
                         key={option.value}
                         onClick={() => setStatusFilter(option.value)}
-                        className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
+                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
                           statusFilter === option.value
-                            ? `${getStatusColor(option.value)} text-white shadow-md`
+                            ? `${getStatusColor(option.value)} text-white shadow-md scale-105`
                             : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
                         }`}
                       >
@@ -174,19 +217,34 @@ export default function SearchFilter({
                 </div>
               </div>
 
-              {(priorityFilter !== 'all' || statusFilter !== 'all') && (
-                <div className='mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 flex flex-wrap gap-2 items-center'>
-                  <span className='text-xs text-gray-500'>当前筛选:</span>
-                  {priorityFilter !== 'all' && (
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${getPriorityColor(priorityFilter)} text-white`}>
-                      {getPriorityLabel(priorityFilter)}
-                    </span>
-                  )}
-                  {statusFilter !== 'all' && (
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${getStatusColor(statusFilter)} text-white`}>
-                      {getStatusLabel(statusFilter)}
-                    </span>
-                  )}
+              {hasActiveFilters && (
+                <div className='mt-4 pt-3 border-t border-gray-200 dark:border-gray-700'>
+                  <div className='flex flex-wrap items-center justify-between gap-2'>
+                    <div className='flex flex-wrap gap-2 items-center'>
+                      <span className='text-xs text-gray-500'>当前筛选:</span>
+                      {priorityFilter !== 'all' && (
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${getPriorityColor(priorityFilter)} text-white`}>
+                          {getPriorityLabel(priorityFilter)}
+                        </span>
+                      )}
+                      {statusFilter !== 'all' && (
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${getStatusColor(statusFilter)} text-white`}>
+                          {getStatusLabel(statusFilter)}
+                        </span>
+                      )}
+                      {searchTerm && (
+                        <span className='inline-flex items-center px-2 py-0.5 rounded text-xs bg-purple-500 text-white'>
+                          "{searchTerm}"
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={clearAllFilters}
+                      className='text-xs text-red-500 hover:text-red-600 underline'
+                    >
+                      重置所有筛选
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
