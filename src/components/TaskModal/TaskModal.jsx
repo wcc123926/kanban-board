@@ -41,6 +41,10 @@ export default function TaskModal({ isOpen, onClose, task, onSave, sectionId, se
     setErrors({});
   }, [task, sectionId, isOpen]);
 
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+  const todayDisplay = today.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+
   const validate = () => {
     const newErrors = {};
     
@@ -51,11 +55,11 @@ export default function TaskModal({ isOpen, onClose, task, onSave, sectionId, se
     if (formData.dueDate) {
       const datePattern = /^\d{4}-\d{2}-\d{2}$/;
       if (!datePattern.test(formData.dueDate)) {
-        newErrors.dueDate = '日期格式应为 YYYY-MM-DD';
+        newErrors.dueDate = '格式应为 YYYY-MM-DD（如 2026-04-30）';
       } else {
         const date = new Date(formData.dueDate);
         if (isNaN(date.getTime())) {
-          newErrors.dueDate = '请输入有效的日期';
+          newErrors.dueDate = `请输入有效日期（今天是 ${todayDisplay}）`;
         }
       }
     }
@@ -193,15 +197,28 @@ export default function TaskModal({ isOpen, onClose, task, onSave, sectionId, se
                       <div>
                         <label className='block text-sm font-medium text-white/80 mb-1'>
                           截止时间
+                          <span className='ml-2 text-xs text-white/50'>（今天：{todayDisplay}）</span>
                         </label>
                         <input
                           type='date'
                           value={formData.dueDate}
                           onChange={(e) => handleInputChange('dueDate', e.target.value)}
+                          min={todayStr}
                           className={`w-full px-3 py-2 rounded-lg bg-white/10 text-white border ${
-                            errors.dueDate ? 'border-red-500' : 'border-white/20'
+                            errors.dueDate ? 'border-red-500' : 
+                            (formData.dueDate && isOverdue()) ? 'border-red-400' : 'border-white/20'
                           } focus:outline-none focus:border-blue-500 transition-colors`}
                         />
+                        {formData.dueDate && !errors.dueDate && (
+                          <p className={`text-sm mt-1 ${
+                            isOverdue() ? 'text-red-400' : 
+                            formData.dueDate === todayStr ? 'text-yellow-400' : 'text-green-400'
+                          }`}>
+                            {isOverdue() ? '⚠️ 已过期' : 
+                             formData.dueDate === todayStr ? '📅 今天截止' :
+                             formData.dueDate < todayStr ? '⚠️ 已过期' : '✅ 有效日期'}
+                          </p>
+                        )}
                         {errors.dueDate && (
                           <p className='text-red-400 text-sm mt-1'>{errors.dueDate}</p>
                         )}

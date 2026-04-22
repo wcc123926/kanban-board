@@ -16,7 +16,9 @@ export default function Header({
   statusFilter,
   setStatusFilter,
   hasActiveFilters,
-  clearAllFilters
+  clearAllFilters,
+  filteredTaskCount,
+  totalTaskCount,
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -58,6 +60,8 @@ export default function Header({
         setStatusFilter={setStatusFilter}
         hasActiveFilters={hasActiveFilters}
         clearAllFilters={clearAllFilters}
+        filteredTaskCount={filteredTaskCount}
+        totalTaskCount={totalTaskCount}
       />
 
       <motion.div
