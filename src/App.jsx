@@ -3,30 +3,85 @@ import './App.css'
 import Header from '@/components/Header';
 import List from '@/components/List';
 
-function App({setTitle, setMessage}) {
+function App({ setTitle, setMessage }) {
   const [sections, setSections] = useState(() => {
     const saved = localStorage.getItem('sections');
     return saved ? JSON.parse(saved) : [];
   });
 
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => {
+    const saved = localStorage.getItem('searchTerm');
+    return saved || "";
+  });
+
+  const [priorityFilter, setPriorityFilter] = useState(() => {
+    const saved = localStorage.getItem('priorityFilter');
+    return saved || 'all';
+  });
+
+  const [statusFilter, setStatusFilter] = useState(() => {
+    const saved = localStorage.getItem('statusFilter');
+    return saved || 'all';
+  });
 
   useEffect(() => {
     localStorage.setItem('sections', JSON.stringify(sections));
   }, [sections]);
 
-    const resetBoard = () => {
+  useEffect(() => {
+    localStorage.setItem('searchTerm', searchTerm);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    localStorage.setItem('priorityFilter', priorityFilter);
+  }, [priorityFilter]);
+
+  useEffect(() => {
+    localStorage.setItem('statusFilter', statusFilter);
+  }, [statusFilter]);
+
+  const resetBoard = () => {
     setSections([]);
+    setSearchTerm("");
+    setPriorityFilter('all');
+    setStatusFilter('all');
     setTitle("");
     setMessage("");
+    localStorage.removeItem('searchTerm');
+    localStorage.removeItem('priorityFilter');
+    localStorage.removeItem('statusFilter');
   };
+
+  const clearAllFilters = () => {
+    setSearchTerm("");
+    setPriorityFilter('all');
+    setStatusFilter('all');
+  };
+
+  const hasActiveFilters = searchTerm || priorityFilter !== 'all' || statusFilter !== 'all';
 
   return (
     <div>
-    <main className='min-h-screen w-full bg-zinc-300 dark:bg-zinc-800 transition-colors duration-500'>
-    <Header resetBoard={resetBoard} searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-    <List sections={sections} setSections={setSections} searchTerm={searchTerm} />
-    </main>
+      <main className='min-h-screen w-full bg-zinc-300 dark:bg-zinc-800 transition-colors duration-500'>
+        <Header
+          resetBoard={resetBoard}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          priorityFilter={priorityFilter}
+          setPriorityFilter={setPriorityFilter}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
+          hasActiveFilters={hasActiveFilters}
+          clearAllFilters={clearAllFilters}
+        />
+        <List
+          sections={sections}
+          setSections={setSections}
+          searchTerm={searchTerm}
+          priorityFilter={priorityFilter}
+          statusFilter={statusFilter}
+        />
+      </main>
     </div>
   )
 }
