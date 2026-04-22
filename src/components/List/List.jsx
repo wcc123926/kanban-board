@@ -167,34 +167,44 @@ export default function List({ sections, setSections, searchTerm, priorityFilter
         const isSectionDrag = sections.some((s) => s.id === activeId);
 
         if (isSectionDrag) {
-            if (activeId === overId) return;
+            setSections((prevSections) => {
+                const oldI = prevSections.findIndex((s) => s.id === activeId);
+                const newI = prevSections.findIndex((s) => s.id === overId);
 
-            const oldI = sections.findIndex((s) => s.id === activeId);
-            const newI = sections.findIndex((s) => s.id === overId);
-            const newSections = arrayMove(sections, oldI, newI);
-            setSections(newSections);
+                if (oldI === -1 || newI === -1 || oldI === newI) {
+                    return prevSections;
+                }
+
+                return arrayMove(prevSections, oldI, newI);
+            });
             return;
         }
 
-        const findSection = (taskId) => {
-            for (const section of sections) {
-                if (section.tasks.find((t) => t.id === taskId)) {
-                    return section;
+        setSections((prevSections) => {
+            const findSectionInState = (taskId) => {
+                for (const section of prevSections) {
+                    if (section.tasks.find((t) => t.id === taskId)) {
+                        return section;
+                    }
                 }
+                return null;
+            };
+
+            const sourceSection = findSectionInState(activeId);
+            const destinationSection =
+                findSectionInState(overId) || prevSections.find((s) => s.id === overId);
+
+            if (!sourceSection || !destinationSection) {
+                return prevSections;
             }
-        };
 
-        const sourceSection = findSection(activeId);
-        const destinationSection =
-            findSection(overId) || sections.find((s) => s.id === overId);
+            const activeTask = sourceSection.tasks.find((t) => t.id === activeId);
+            if (!activeTask) {
+                return prevSections;
+            }
 
-        if (!sourceSection || !destinationSection) return;
-
-        const activeTask = sourceSection.tasks.find((t) => t.id === activeId);
-
-        if (sourceSection.id !== destinationSection.id) {
-            setSections((prev) =>
-                prev.map((section) => {
+            if (sourceSection.id !== destinationSection.id) {
+                return prevSections.map((section) => {
                     if (section.id === sourceSection.id) {
                         return {
                             ...section,
@@ -204,29 +214,29 @@ export default function List({ sections, setSections, searchTerm, priorityFilter
                     if (section.id === destinationSection.id) {
                         return {
                             ...section,
-                            tasks: [...section.tasks, activeTask],
+                            tasks: [...section.tasks, { ...activeTask }],
                         };
                     }
                     return section;
-                })
-            );
-        } else {
-            const oldI = sourceSection.tasks.findIndex((t) => t.id === activeId);
-            const newI = sourceSection.tasks.findIndex((t) => t.id === overId);
+                });
+            } else {
+                const oldI = sourceSection.tasks.findIndex((t) => t.id === activeId);
+                const newI = sourceSection.tasks.findIndex((t) => t.id === overId);
 
-            if (oldI !== newI) {
-                setSections((prev) =>
-                    prev.map((section) =>
-                        section.id === sourceSection.id
-                            ? {
-                                ...section,
-                                tasks: arrayMove(section.tasks, oldI, newI),
-                            }
-                            : section
-                    )
-                )
+                if (oldI === -1 || newI === -1 || oldI === newI) {
+                    return prevSections;
+                }
+
+                return prevSections.map((section) =>
+                    section.id === sourceSection.id
+                        ? {
+                            ...section,
+                            tasks: arrayMove(section.tasks, oldI, newI),
+                        }
+                        : section
+                );
             }
-        }
+        });
     };
 
     const sensors = useSensors(

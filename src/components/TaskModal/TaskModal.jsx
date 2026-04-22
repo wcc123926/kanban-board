@@ -129,181 +129,187 @@ export default function TaskModal({ isOpen, onClose, task, onSave, sectionId, se
               animate={{ opacity: 1, scale: 1, y: 0}}
               exit={{ opacity: 0, scale: 0.9, y: 10 }}
               transition={{ type: 'spring', damping: 20, stiffness: 200 }}
-              className='w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-gray-900/90 p-6 shadow-2xl backdrop-blur-xl ring-1 ring-white/10'
+              className='w-full max-w-lg max-h-[85vh] flex flex-col rounded-2xl bg-gray-900/95 shadow-2xl backdrop-blur-xl ring-1 ring-white/10 overflow-hidden'
             >
-              <DialogPanel>
-                <DialogTitle
-                  as="h3"
-                  className="text-xl font-bold text-white mb-6"
-                >
-                  {task ? '✏️ 编辑任务' : '➕ 新增任务'}
-                </DialogTitle>
+              <DialogPanel className='flex flex-col h-full'>
+                <div className='flex-shrink-0 p-6 pb-4'>
+                  <DialogTitle
+                    as="h3"
+                    className="text-xl font-bold text-white"
+                  >
+                    {task ? '✏️ 编辑任务' : '➕ 新增任务'}
+                  </DialogTitle>
+                </div>
 
-                <div className='space-y-4'>
-                  <div>
-                    <label className='block text-sm font-medium text-white/80 mb-1'>
-                      标题 <span className='text-red-400'>*</span>
-                    </label>
-                    <input
-                      type='text'
-                      value={formData.text}
-                      onChange={(e) => handleInputChange('text', e.target.value)}
-                      placeholder='输入任务标题...'
-                      className={`w-full px-3 py-2 rounded-lg bg-white/10 text-white placeholder-gray-400 border ${
-                        errors.text ? 'border-red-500' : 'border-white/20'
-                      } focus:outline-none focus:border-blue-500 transition-colors`}
-                    />
-                    {errors.text && (
-                      <p className='text-red-400 text-sm mt-1'>{errors.text}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className='block text-sm font-medium text-white/80 mb-1'>
-                      描述
-                    </label>
-                    <textarea
-                      value={formData.description}
-                      onChange={(e) => handleInputChange('description', e.target.value)}
-                      placeholder='输入任务描述...'
-                      rows={3}
-                      className='w-full px-3 py-2 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/20 focus:outline-none focus:border-blue-500 transition-colors resize-none'
-                    />
-                  </div>
-
-                  <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+                <div className='flex-1 overflow-y-auto px-6 pb-4'>
+                  <div className='space-y-4'>
                     <div>
                       <label className='block text-sm font-medium text-white/80 mb-1'>
-                        优先级
+                        标题 <span className='text-red-400'>*</span>
+                      </label>
+                      <input
+                        type='text'
+                        value={formData.text}
+                        onChange={(e) => handleInputChange('text', e.target.value)}
+                        placeholder='输入任务标题...'
+                        className={`w-full px-3 py-2 rounded-lg bg-white/10 text-white placeholder-gray-400 border ${
+                          errors.text ? 'border-red-500' : 'border-white/20'
+                        } focus:outline-none focus:border-blue-500 transition-colors`}
+                      />
+                      {errors.text && (
+                        <p className='text-red-400 text-sm mt-1'>{errors.text}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className='block text-sm font-medium text-white/80 mb-1'>
+                        描述
+                      </label>
+                      <textarea
+                        value={formData.description}
+                        onChange={(e) => handleInputChange('description', e.target.value)}
+                        placeholder='输入任务描述...'
+                        rows={3}
+                        className='w-full px-3 py-2 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/20 focus:outline-none focus:border-blue-500 transition-colors resize-none'
+                      />
+                    </div>
+
+                    <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+                      <div>
+                        <label className='block text-sm font-medium text-white/80 mb-1'>
+                          优先级
+                        </label>
+                        <select
+                          value={formData.priority}
+                          onChange={(e) => handleInputChange('priority', e.target.value)}
+                          className='w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-white/20 focus:outline-none focus:border-blue-500 transition-colors'
+                        >
+                          <option value='low'>低</option>
+                          <option value='medium'>中</option>
+                          <option value='high'>高</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className='block text-sm font-medium text-white/80 mb-1'>
+                          截止时间
+                        </label>
+                        <input
+                          type='date'
+                          value={formData.dueDate}
+                          onChange={(e) => handleInputChange('dueDate', e.target.value)}
+                          className={`w-full px-3 py-2 rounded-lg bg-white/10 text-white border ${
+                            errors.dueDate ? 'border-red-500' : 'border-white/20'
+                          } focus:outline-none focus:border-blue-500 transition-colors`}
+                        />
+                        {errors.dueDate && (
+                          <p className='text-red-400 text-sm mt-1'>{errors.dueDate}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className='block text-sm font-medium text-white/80 mb-1'>
+                        所属看板
                       </label>
                       <select
-                        value={formData.priority}
-                        onChange={(e) => handleInputChange('priority', e.target.value)}
+                        value={selectedSectionId || ''}
+                        onChange={(e) => setSelectedSectionId(Number(e.target.value))}
                         className='w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-white/20 focus:outline-none focus:border-blue-500 transition-colors'
                       >
-                        <option value='low'>低</option>
-                        <option value='medium'>中</option>
-                        <option value='high'>高</option>
+                        {sections.map((section) => (
+                          <option key={section.id} value={section.id}>
+                            {section.title}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
+                    <div className='flex flex-wrap items-center gap-4'>
+                      <label className='flex items-center gap-2 cursor-pointer'>
+                        <input
+                          type='checkbox'
+                          checked={formData.done}
+                          onChange={(e) => handleInputChange('done', e.target.checked)}
+                          className='w-4 h-4 accent-green-500 cursor-pointer'
+                        />
+                        <span className='text-white/80 text-sm'>已完成</span>
+                      </label>
+
+                      <label className='flex items-center gap-2 cursor-pointer'>
+                        <input
+                          type='checkbox'
+                          checked={formData.bold}
+                          onChange={(e) => handleInputChange('bold', e.target.checked)}
+                          className='w-4 h-4 accent-blue-500 cursor-pointer'
+                        />
+                        <span className='text-white/80 text-sm'>粗体</span>
+                      </label>
+                    </div>
+
                     <div>
                       <label className='block text-sm font-medium text-white/80 mb-1'>
-                        截止时间
+                        字体大小
                       </label>
-                      <input
-                        type='date'
-                        value={formData.dueDate}
-                        onChange={(e) => handleInputChange('dueDate', e.target.value)}
-                        className={`w-full px-3 py-2 rounded-lg bg-white/10 text-white border ${
-                          errors.dueDate ? 'border-red-500' : 'border-white/20'
-                        } focus:outline-none focus:border-blue-500 transition-colors`}
-                      />
-                      {errors.dueDate && (
-                        <p className='text-red-400 text-sm mt-1'>{errors.dueDate}</p>
-                      )}
+                      <select
+                        value={formData.fontSize}
+                        onChange={(e) => handleInputChange('fontSize', e.target.value)}
+                        className='w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-white/20 focus:outline-none focus:border-blue-500 transition-colors'
+                      >
+                        <option value='xs'>XS</option>
+                        <option value='sm'>SM</option>
+                        <option value='base'>BASE</option>
+                        <option value='lg'>LG</option>
+                        <option value='xl'>XL</option>
+                        <option value='2xl'>2XL</option>
+                      </select>
                     </div>
-                  </div>
 
-                  <div>
-                    <label className='block text-sm font-medium text-white/80 mb-1'>
-                      所属看板
-                    </label>
-                    <select
-                      value={selectedSectionId || ''}
-                      onChange={(e) => setSelectedSectionId(Number(e.target.value))}
-                      className='w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-white/20 focus:outline-none focus:border-blue-500 transition-colors'
-                    >
-                      {sections.map((section) => (
-                        <option key={section.id} value={section.id}>
-                          {section.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className='flex items-center gap-4'>
-                    <label className='flex items-center gap-2 cursor-pointer'>
-                      <input
-                        type='checkbox'
-                        checked={formData.done}
-                        onChange={(e) => handleInputChange('done', e.target.checked)}
-                        className='w-4 h-4 accent-green-500 cursor-pointer'
-                      />
-                      <span className='text-white/80 text-sm'>已完成</span>
-                    </label>
-
-                    <label className='flex items-center gap-2 cursor-pointer'>
-                      <input
-                        type='checkbox'
-                        checked={formData.bold}
-                        onChange={(e) => handleInputChange('bold', e.target.checked)}
-                        className='w-4 h-4 accent-blue-500 cursor-pointer'
-                      />
-                      <span className='text-white/80 text-sm'>粗体</span>
-                    </label>
-                  </div>
-
-                  <div>
-                    <label className='block text-sm font-medium text-white/80 mb-1'>
-                      字体大小
-                    </label>
-                    <select
-                      value={formData.fontSize}
-                      onChange={(e) => handleInputChange('fontSize', e.target.value)}
-                      className='w-full px-3 py-2 rounded-lg bg-white/10 text-white border border-white/20 focus:outline-none focus:border-blue-500 transition-colors'
-                    >
-                      <option value='xs'>XS</option>
-                      <option value='sm'>SM</option>
-                      <option value='base'>BASE</option>
-                      <option value='lg'>LG</option>
-                      <option value='xl'>XL</option>
-                      <option value='2xl'>2XL</option>
-                    </select>
-                  </div>
-
-                  {task && (
-                    <div className='pt-4 border-t border-white/10 space-y-2'>
-                      <p className='text-white/60 text-sm'>
-                        <span className='font-medium'>创建时间:</span>{' '}
-                        {new Date(task.id).toLocaleString('zh-CN')}
-                      </p>
-                      {task.updatedAt && (
+                    {task && (
+                      <div className='pt-4 border-t border-white/10 space-y-2'>
                         <p className='text-white/60 text-sm'>
-                          <span className='font-medium'>更新时间:</span>{' '}
-                          {new Date(task.updatedAt).toLocaleString('zh-CN')}
+                          <span className='font-medium'>创建时间:</span>{' '}
+                          {new Date(task.id).toLocaleString('zh-CN')}
                         </p>
-                      )}
-                      {formData.dueDate && (
-                        <p className={`text-sm ${isOverdue() ? 'text-red-400' : 'text-white/60'}`}>
-                          <span className='font-medium'>截止时间:</span>{' '}
-                          {new Date(formData.dueDate).toLocaleDateString('zh-CN')}
-                          {isOverdue() && ' (已过期)'}
-                        </p>
-                      )}
-                      <div className='flex items-center gap-2'>
-                        <span className='text-white/60 text-sm font-medium'>优先级:</span>
-                        <span className={`px-2 py-0.5 rounded text-sm font-medium ${getPriorityColor(formData.priority)}`}>
-                          {getPriorityLabel(formData.priority)}
-                        </span>
+                        {task.updatedAt && (
+                          <p className='text-white/60 text-sm'>
+                            <span className='font-medium'>更新时间:</span>{' '}
+                            {new Date(task.updatedAt).toLocaleString('zh-CN')}
+                          </p>
+                        )}
+                        {formData.dueDate && (
+                          <p className={`text-sm ${isOverdue() ? 'text-red-400' : 'text-white/60'}`}>
+                            <span className='font-medium'>截止时间:</span>{' '}
+                            {new Date(formData.dueDate).toLocaleDateString('zh-CN')}
+                            {isOverdue() && ' (已过期)'}
+                          </p>
+                        )}
+                        <div className='flex items-center gap-2'>
+                          <span className='text-white/60 text-sm font-medium'>优先级:</span>
+                          <span className={`px-2 py-0.5 rounded text-sm font-medium ${getPriorityColor(formData.priority)}`}>
+                            {getPriorityLabel(formData.priority)}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
 
-                <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                  <Button
-                    className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-colors flex-1"
-                    onClick={handleSubmit}
-                  >
-                    {task ? '保存修改' : '创建任务'}
-                  </Button>
-                  <Button
-                    className="inline-flex items-center justify-center gap-2 rounded-md bg-gray-700 hover:bg-gray-600 px-4 py-2 text-sm font-semibold text-white transition-colors"
-                    onClick={onClose}
-                  >
-                    取消
-                  </Button>
+                <div className='flex-shrink-0 p-6 pt-4 border-t border-white/10'>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Button
+                      className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors flex-1"
+                      onClick={handleSubmit}
+                    >
+                      {task ? '保存修改' : '创建任务'}
+                    </Button>
+                    <Button
+                      className="inline-flex items-center justify-center gap-2 rounded-md bg-gray-700 hover:bg-gray-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors"
+                      onClick={onClose}
+                    >
+                      取消
+                    </Button>
+                  </div>
                 </div>
               </DialogPanel>
             </motion.div>
